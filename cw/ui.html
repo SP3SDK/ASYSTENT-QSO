@@ -1,0 +1,56 @@
+<style>#cw121 label{display:block;width:100%;margin:12px 0}#cw121 label input,#cw121 label textarea{display:block;width:100%;margin-top:5px}#cw121 .row button{width:auto;margin:0}#cw121 .row{gap:10px}#cw121 progress{display:block}#cw121 #cwStation{color:#65e8c1}</style>
+<dialog id="cw121" style="width:min(94vw,480px);max-height:92vh;overflow:auto"><div class="row"><strong>Dekoder CW</strong><button id="leaveCW">Wróć</button></div>
+<p id="cwStation"></p><label>Ton audio · Hz (puste pole = automat)<input type="number" id="cwTone" min="200" max="1200" placeholder="Auto · 200–1200"></label>
+<div id="cwStats">— Hz　·　— WPM</div><progress id="cwLevel" max="1" value="0" style="width:100%;accent-color:#65e8c1"></progress>
+<label>Transkrypcja<textarea rows="6" id="cwText" style="font-family:monospace;font-size:17px" placeholder="Przyłóż telefon do głośnika radia"></textarea></label>
+<small id="cwMsg">Odczyt przybliżony. Sprawdź znak i raport.</small>
+<button class="primary" id="cwStart" style="width:100%;margin:12px auto">Rozpocznij nasłuch</button>
+<div class="row"><button id="cwCopy">Kopiuj</button><button id="cwErase">Wyczyść</button></div>
+<button id="cwNote" style="width:100%;margin-top:8px">Dodaj do notatek QSO</button>
+<details><summary>GGMorse · MIT</summary><small>LICENSE121</small></details></dialog>
+<script>
+;(()=>{
+const panel=$('cw121'),msg=s=>$('cwMsg').textContent=s,field=$('cwText')
+let worker=null
+const stop=()=>{
+ if(!worker)return
+ worker.terminate();worker=null;NativeQSO.stop()
+ $('cwTone').disabled=false;$('cwStart').textContent='Rozpocznij nasłuch';$('cwLevel').value=0;msg('Zatrzymano. Sprawdź odczyt przed dodaniem do notatek.')
+}
+$('enterCW').onclick=()=>{$('cwStation').textContent=band+' · '+$('freq').value+' MHz · CW';panel.showModal()}
+$('leaveCW').onclick=()=>panel.close();panel.onclose=stop
+$('cwStart').onclick=async()=>{
+ if(worker)return stop()
+ const tone=+$('cwTone').value
+ if(!$('cwTone').validity.valid)return msg('Wybierz 200–1200 Hz lub pozostaw puste pole.')
+ if(!await question('Nasłuch CW','Włącz mikrofon','Zezwolić na mikrofon na czas tej sesji? Dekodowanie odbywa się lokalnie, bez zapisu nagrań.'))return
+ try{
+ const url=URL.createObjectURL(new Blob([WORKER121],{type:'text/javascript'}))
+ const w=worker=new Worker(url);URL.revokeObjectURL(url)
+ $('cwTone').disabled=true;$('cwStart').textContent='Zatrzymaj nasłuch';msg('Uruchamianie…')
+ w.onerror=()=>{stop();msg('Nie udało się uruchomić CW. Zaktualizuj Android System WebView.')}
+ w.onmessage=e=>{
+ if(w!==worker)return
+ if(e.data.ready){msg('Nasłuch CW · mikrofon');NativeQSO.cw();return}
+ let {text,hz,speed,level}=e.data
+ $('cwStats').textContent=(hz||'—')+' Hz　·　'+(speed||'—')+' WPM';$('cwLevel').value=level
+ if(text){field.value+=text;field.scrollTop=field.scrollHeight}
+ }
+ w.postMessage(tone)
+ }catch{stop();msg('Dekoder niedostępny na tym urządzeniu.')}
+}
+window.cwFrame=data=>{
+ if(!worker)return
+ const a=typeof data==='string'?new Int16Array(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer):data
+ worker.postMessage(a,[a.buffer])
+}
+const pause=pauseRX,allow=permissionReady,err=rxError
+window.pauseRX=()=>{stop();pause()}
+window.permissionReady=()=>worker&&panel.open?NativeQSO.cw():allow()
+window.rxError=s=>{if(worker){stop();msg(s)}else err(s)}
+$('cwErase').onclick=()=>field.value=''
+$('cwCopy').onclick=()=>{field.focus();field.select();msg(document.execCommand('copy')?'Skopiowano':'Wybierz Kopiuj w menu tekstu.')}
+$('cwNote').onclick=()=>{if(field.value.trim()){stop();panel.close();note('CW · '+field.value.trim());dirty7=true;field.value=''}}
+$('fresh').addEventListener('click',()=>setTimeout(()=>{if(!dirty7&&!$('call').value)field.value=''},100))
+})()
+</script>

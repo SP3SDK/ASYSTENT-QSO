@@ -1,0 +1,1 @@
+em++ -std=c++17 -I. -Oz -flto api.cpp ggmorse.cpp resampler.cpp --no-entry -sMODULARIZE -sEXPORT_NAME=CWEngine -sSINGLE_FILE -sALLOW_MEMORY_GROWTH -sEXPORTED_FUNCTIONS=_begin,_processCW,_pitch,_speed -sEXPORTED_RUNTIME_METHODS=UTF8ToString -o engine.js

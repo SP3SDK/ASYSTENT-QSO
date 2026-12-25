@@ -1,0 +1,9 @@
+Asystent QSO 1.2.1, SP3SDK, Ślesin, Poland.
+SSTV — xdsopl/robot36 096d5d6310eb87ff76b9e712a8d4627676b4decd (0BSD, Robot36-LICENSE.txt).
+Leaflet 1.9.4 (licencja BSD zawarta w index.html).
+Wykaz pozwoleń amatorskich UKE, wycinek lokalny, ręczna aktualizacja z https://amator.uke.gov.pl/.
+GeoNames PL i cities15000 https://www.geonames.org/ CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/ — wybrane miejscowości, powiaty, współrzędne i lokatory wyliczone z punktów.
+Granice orientacyjne Natural Earth oraz https://github.com/ppatrzyk/polska-geojson
+Wskazówki dotyczące pasm — IARU Region 1 HF Band Plan i VHF Handbook, polska KTPC i przepisy dotyczące pozwoleń. Sprawdź aktualne warunki przed nadawaniem.
+CW — GGMorse https://github.com/ggerganov/ggmorse MIT, zmieniono rezerwację pamięci, dołączono GGMorse-LICENSE.txt.
